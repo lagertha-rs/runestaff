@@ -27,6 +27,7 @@ pub const DIRECTIVE_DOT_CODE_END: &str = ".code_end";
 pub const DIRECTIVE_DOT_CODE: &str = ".code";
 pub const DIRECTIVE_DOT_ANNOTATION: &str = ".annotation";
 pub const DIRECTIVE_DOT_MANGLED_NAME: &str = ".mangled_name";
+pub const DIRECTIVE_DOT_IMPLEMENTS: &str = ".implements";
 
 pub const DIRECTIVE_INNER: &str = "inner";
 pub const DIRECTIVE_INNER_END: &str = "inner_end";
@@ -46,6 +47,7 @@ pub const DIRECTIVE_CODE_END: &str = "code_end";
 pub const DIRECTIVE_CODE: &str = "code";
 pub const DIRECTIVE_ANNOTATION: &str = "annotation";
 pub const DIRECTIVE_MANGLED_NAME: &str = "mangled_name";
+pub const DIRECTIVE_IMPLEMENTS: &str = "implements";
 
 pub const FLAG_PUBLIC: &str = "public";
 pub const FLAG_STATIC: &str = "static";
@@ -106,6 +108,7 @@ pub enum RnsToken {
     DotMethodEnd(Span),
     DotCode(Span),
     DotCodeEnd(Span),
+    DotImplements(Span),
     DotAnnotation(Span),
     DotPackage(Span),
     DotMangledName(Span),
@@ -163,6 +166,7 @@ impl RnsToken {
             RnsToken::Newline(_) => TOKEN_TYPE_NEWLINE,
             RnsToken::Eof(_) => TOKEN_TYPE_EOF,
             RnsToken::DotMangledName(_) => DIRECTIVE_DOT_MANGLED_NAME,
+            RnsToken::DotImplements(_) => DIRECTIVE_DOT_IMPLEMENTS,
         }
     }
 
@@ -174,6 +178,7 @@ impl RnsToken {
             | RnsToken::DotMethod(_)
             | RnsToken::DotPackage(_)
             | RnsToken::DotInner(_)
+            | RnsToken::DotImplements(_)
             | RnsToken::DotClassEnd(_) => &[RnsTokenContext::ClassBody],
             RnsToken::DotInnerClassesAttr(_) => {
                 &[RnsTokenContext::ClassBody, RnsTokenContext::InnerBody]
@@ -221,6 +226,7 @@ impl RnsToken {
             RnsToken::DotCode(_) => RnsTokenKind::DotCode,
             RnsToken::DotAnnotation(_) => RnsTokenKind::DotAnnotation,
             RnsToken::DotMangledName(_) => RnsTokenKind::DotMangledName,
+            RnsToken::DotImplements(_) => RnsTokenKind::DotImplements,
             RnsToken::AccessFlag(spanned) => RnsTokenKind::AccessFlag(spanned.value),
             RnsToken::TypeHint(spanned) => RnsTokenKind::TypeHint(spanned.value),
             RnsToken::Identifier(_) => RnsTokenKind::Identifier,
@@ -316,6 +322,7 @@ impl RnsToken {
             DIRECTIVE_FLAGS => Some(RnsToken::DotFlags(span)),
             DIRECTIVE_INNER_NAME => Some(RnsToken::DotInnerName(span)),
             DIRECTIVE_MANGLED_NAME => Some(RnsToken::DotMangledName(span)),
+            DIRECTIVE_IMPLEMENTS => Some(RnsToken::DotImplements(span)),
             _ => None,
         }
     }
@@ -350,6 +357,7 @@ impl RnsToken {
             | RnsToken::DotCodeEnd(span)
             | RnsToken::DotAnnotation(span)
             | RnsToken::DotMangledName(span)
+            | RnsToken::DotImplements(span)
             | RnsToken::DotPackage(span)
             | RnsToken::Newline(span)
             | RnsToken::Eof(span) => *span,
@@ -377,6 +385,7 @@ impl RnsToken {
             | RnsToken::DotAnnotation(_)
             | RnsToken::DotCode(_)
             | RnsToken::DotPackage(_)
+            | RnsToken::DotImplements(_)
             | RnsToken::DotMangledName(_)
             | RnsToken::DotCodeEnd(_) => TOKEN_TYPE_DIRECTIVE,
             RnsToken::AccessFlag(_) => TOKEN_TYPE_ACCESS_FLAG,

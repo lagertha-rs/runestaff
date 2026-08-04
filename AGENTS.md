@@ -82,6 +82,31 @@ If a test produces only warnings or assembles silently, it MUST NOT be in `error
 | `trailing_token(s)_recovers.rns` | Trailing tokens + subsequent error |
 | `*_explicit_<type>.rns` | Explicit type hint overrides for operands with implicit type hints (see below) |
 
+### New directive coverage matrix
+
+Before adding a directive, record its legal contexts, operand type, repeatability,
+diagnostic tier, and whether it emits class-file state. Then cover each applicable
+row; do not copy only the first matching fixture:
+
+| Concern | Required evidence |
+|---|---|
+| Lexer spelling | Add the directive to `all_directives_single_line.rns`, `all_directives_multi_line.rns`, and `all_directives_with_code.rns`; add a focused lexer fixture when context or token boundaries need separate proof |
+| Valid class context | Add a `general/` fixture with expected disassembly and `javap -v -p` output |
+| Valid inner context | Add a separate `general/` fixture when directive is legal inside `.inner` |
+| Before `.class` | Add `<directive>/outside_class_before.rns` when directive requires class context |
+| After `.class_end` | Add a fixture under `outside_class_directive/after_class_dir/` when the parser has a distinct post-class branch |
+| Method or block context | Add an invalid-placement fixture for `.method`, `.code`, or other enclosing blocks when directive is not legal there |
+| Missing and trailing operands | Add both primary and recovery fixtures |
+| Operand token kinds | Add relevant `*_as_name.rns` cases for access flags, directives, labels, numerics, strings, and type hints; place warning-only cases under `rns_warn/` and syntax-error cases under `error/parser/` |
+| Repeatability | For non-repeatable directives add `multiple_definitions.rns` and recovery; for repeatable directives test source order and define duplicate behavior explicitly, including warning/error tier |
+| Explicit type hint | Add the required `general/<context>_explicit_<type>.rns` override and inspect the constant-pool entry type |
+| CLI diagnostics | Add a `cli_integration/` fixture when warnings, errors, or quiet-mode behavior are part of the contract |
+| Snapshot red phase | Run focused tests with `INSTA_UPDATE=no`; inspect generated output, but never accept or commit snapshots before implementation |
+
+Use the actual resulting diagnostic tier to choose `general/`, `rns_warn/`, or
+`error/parser/`. Existing fixture placement is historical and does not override
+these rules.
+
 ### Explicit type hint override tests
 
 Operands with implicit type hints must have a test in `general/` that uses an explicit type hint different from the implicit one. This proves the assembler accepts arbitrary CP entry types for testing JVM behavior with non-spec-compliant bytecode.
@@ -99,6 +124,7 @@ Operands with implicit type hints must have a test in `general/` that uses an ex
 | `.inner_class <ref>` | `@class` | `.inner_class @utf8 <ref>` |
 | `.outer_class <ref>` | `@class` | `.outer_class @utf8 <ref>` |
 | `.inner_name <name>` | `@utf8` | `.inner_name @class <name>` |
+| `.implements <name>` | `@class` | `.implements @utf8 <name>` |
 | `invokespecial <op>` | `@methodref` | `invokespecial @utf8 <value>` |
 | `invokevirtual <op>` | `@methodref` | `invokevirtual @utf8 <value>` |
 | `invokestatic <op>` | `@methodref` | `invokestatic @utf8 <value>` |
@@ -274,8 +300,10 @@ CLI tests live in `rnsc/test_data/cli_integration/`. Each fixture assembled twic
    - `trailing_tokens.rns` + `trailing_tokens_recovers.rns`
    - `*_as_name.rns` variants (error-producing go in `error/parser/`, warning-only go in `rns_warn/`)
 5. Add `outside_class_before.rns` if directive must appear inside class body
-6. When a directive can also appear inside `.inner` or `.inner_classes_attr` body, add the same test matrix for each context (e.g. `inner_directive/`, `inner_classes_attr_directive/`)
-7. Suppress W-001 noise: always add `.super java/lang/Object` to test fixtures that declare classes (both `.class` and `.inner` blocks) unless the test is specifically about missing super
-8. Update `RnsToken::can_appear_in()` in `rns-lang/src/token/mod.rs` if the directive is valid in multiple contexts (e.g. `.inner_classes_attr` is valid in both `ClassBody` and `InnerBody`)
-9. When a sub-directive only appears inside a block directive (e.g. `.inner_class` only inside `.inner_classes_attr`), add an `outside_<block>.rns` test proving it's rejected outside its block
-10. Run `cargo test --workspace` then `cargo insta review` to accept snapshots
+6. Add a post-`.class_end` fixture under `outside_class_directive/after_class_dir/` when applicable.
+7. When a directive can also appear inside `.inner` or `.inner_classes_attr` body, add the same test matrix for each context (e.g. `inner_directive/`, `inner_classes_attr_directive/`)
+8. Add invalid-placement fixtures for method/code bodies and block boundaries when applicable.
+9. Suppress W-001 noise: always add `.super java/lang/Object` to test fixtures that declare classes (both `.class` and `.inner` blocks) unless the test is specifically about missing super
+10. Update `RnsToken::can_appear_in()` in `rns-lang/src/token/mod.rs` if the directive is valid in multiple contexts (e.g. `.inner_classes_attr` is valid in both `ClassBody` and `InnerBody`)
+11. When a sub-directive only appears inside a block directive (e.g. `.inner_class` only inside `.inner_classes_attr`), add an `outside_<block>.rns` test proving it's rejected outside its block
+12. Run focused tests with `INSTA_UPDATE=no`; run `cargo test --workspace` after all fixtures are implemented, then review and accept snapshots only in the green phase

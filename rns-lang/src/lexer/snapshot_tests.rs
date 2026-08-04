@@ -35,6 +35,7 @@ fn format_tokens(tokens: &[RnsToken], source: &str) -> String {
             RnsToken::DotMangledName(_) => "DotMangledName".to_string(),
             RnsToken::DotMethodEnd(_) => "DotMethodEnd".to_string(),
             RnsToken::DotSuper(_) => "DotSuper".to_string(),
+            RnsToken::DotImplements(_) => "DotImplements".to_string(),
             RnsToken::Newline(_) => "Newline".to_string(),
             RnsToken::Eof(_) => unreachable!("Eof token should not be in the token list"),
             RnsToken::AccessFlag(spanned) => format!("AccessFlag({})", spanned.value.token_name()),

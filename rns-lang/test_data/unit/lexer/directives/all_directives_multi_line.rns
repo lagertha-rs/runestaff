@@ -1,5 +1,6 @@
 .class
 .super
+.implements
 .method
 .package
 .annotation
