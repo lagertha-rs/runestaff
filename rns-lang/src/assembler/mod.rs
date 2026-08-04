@@ -308,6 +308,16 @@ impl RnsModule {
             methods.push(self.build_method_directive(&mut cp_builder, rns_method));
         }
 
+        let rns_interfaces = std::mem::take(&mut self.interfaces);
+        let mut interfaces = Vec::with_capacity(rns_interfaces.len());
+        for rns_interface in rns_interfaces {
+            // TODO: somewhere should be warn when th isn't class cp type
+            interfaces.push(Self::add_type_hint_to_cp(
+                &mut cp_builder,
+                rns_interface.name,
+            ));
+        }
+
         let inner_classes_attr = self.handle_inner_classes(
             &mut cp_builder,
             this_cp_id.unwrap(),
@@ -328,6 +338,7 @@ impl RnsModule {
             .access_flags(class_flags) // TODO: set access flags based on parsed flags
             .this_class(this_cp_id)
             .super_class(super_cp_id)
+            .interfaces(interfaces)
             .methods(methods)
             .build();
 

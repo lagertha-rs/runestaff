@@ -245,6 +245,7 @@ Defined in `rns-lang/src/diagnostic.rs`. Each code is unique.
 | E-043 | ERR_CODE_MULTIPLE_OUTER_CLASS | Multiple `.outer_class` directives |
 | E-044 | ERR_CODE_MULTIPLE_INNER_NAME | Multiple `.inner_name` directives |
 | E-045 | ERR_CODE_PACKAGE_NON_CLASS_CONFLICT | `.package` with non-`@class` type hint on `.class` |
+| E-046 | ERR_CODE_IMPLEMENTS_TRAILING_TOK | Trailing tokens after `.implements` |
 
 ### Warning codes
 
@@ -252,6 +253,7 @@ Defined in `rns-lang/src/diagnostic.rs`. Each code is unique.
 |------|------|---------|
 | W-001 | AssemblerWarn | Missing `.super` directive (defaults to `java/lang/Object`) |
 | W-002 | AssemblerWarn | Package name contains `.` (should use `/`) |
+| W-003 | AssemblerWarn | Duplicate `.implements` declaration |
 | JVMS-001 | JvmSpecWarn | JVM spec violation (e.g. interface without abstract) |
 
 Diagnostic tiers: `SyntaxError` → always error. `AssemblerWarn`/`JvmSpecWarn` → warnings (suppressed by `-q`).

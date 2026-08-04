@@ -178,8 +178,8 @@ impl RnsToken {
             | RnsToken::DotMethod(_)
             | RnsToken::DotPackage(_)
             | RnsToken::DotInner(_)
-            | RnsToken::DotImplements(_)
             | RnsToken::DotClassEnd(_) => &[RnsTokenContext::ClassBody],
+            RnsToken::DotImplements(_) => &[RnsTokenContext::ClassBody, RnsTokenContext::InnerBody],
             RnsToken::DotInnerClassesAttr(_) => {
                 &[RnsTokenContext::ClassBody, RnsTokenContext::InnerBody]
             }
