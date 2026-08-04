@@ -1,4 +1,4 @@
-use crate::diagnostic::{DiagnosticLabel, DiagnosticTier, IntoDiagnostic};
+use crate::diagnostic::{DiagnosticLabel, DiagnosticTier, IntoDiagnostic, WARN_CODE_3};
 use crate::parser::error::AccessFlagContext;
 use crate::token::Span;
 use crate::token::flag::RnsFlag;
@@ -22,6 +22,11 @@ pub(super) enum ParserWarning {
         package_name: String,
         package_span: Span,
     },
+    DuplicateImplements {
+        interface_name: String,
+        first_span: Span,
+        duplicate_span: Span,
+    },
 }
 
 impl IntoDiagnostic for ParserWarning {
@@ -31,6 +36,7 @@ impl IntoDiagnostic for ParserWarning {
             ParserWarning::DuplicateAccessFlag { .. } => "TODO",
             ParserWarning::ReservedLikeIdentifierTodoName => "TODO",
             ParserWarning::PackageContainsDot { .. } => "W-002",
+            ParserWarning::DuplicateImplements { .. } => WARN_CODE_3,
         }
     }
 
@@ -49,6 +55,11 @@ impl IntoDiagnostic for ParserWarning {
             ParserWarning::PackageContainsDot { package_name, .. } => {
                 format!("package name '{}' contains '.' separator", package_name).into()
             }
+            ParserWarning::DuplicateImplements { interface_name, .. } => format!(
+                "duplicate .implements directive for interface '{}'",
+                interface_name
+            )
+            .into(),
         }
     }
 
@@ -63,6 +74,7 @@ impl IntoDiagnostic for ParserWarning {
             }
             ParserWarning::ReservedLikeIdentifierTodoName => Span::default(),
             ParserWarning::PackageContainsDot { package_span, .. } => *package_span,
+            ParserWarning::DuplicateImplements { duplicate_span, .. } => *duplicate_span,
         }
     }
 
@@ -89,6 +101,10 @@ impl IntoDiagnostic for ParserWarning {
             ParserWarning::PackageContainsDot { .. } => Some(
                 "In bytecode, package separators are represented as '/'. \
                  The '.' character is used in Java source syntax but will be kept as-is in the bytecode."
+                    .into(),
+            ),
+            ParserWarning::DuplicateImplements { .. } => Some(
+                "The assembled class will reference this interface multiple times. Remove the duplicate declaration if it is not intentional."
                     .into(),
             ),
         }
@@ -131,6 +147,17 @@ impl IntoDiagnostic for ParserWarning {
                     format!("package '{}' uses '.' as separator", package_name),
                 )]
             }
+            ParserWarning::DuplicateImplements {
+                interface_name,
+                first_span,
+                duplicate_span,
+            } => vec![
+                DiagnosticLabel::context(
+                    first_span.as_range(),
+                    format!("first .implements '{}' declared here", interface_name),
+                ),
+                DiagnosticLabel::at(duplicate_span.as_range(), "duplicate declaration"),
+            ],
         }
     }
 

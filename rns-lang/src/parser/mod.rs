@@ -1,7 +1,8 @@
 use crate::ast::flag::{RnsClassFlag, RnsInnerFlag, RnsMethodFlag};
 use crate::ast::{
-    ClassDirective, CodeDirective, InnerClassDirective, InnerClassesAttrDirective, MethodDirective,
-    PackageDirective, RnsInstruction, RnsModule, RnsOperand, SuperDirective,
+    ClassDirective, CodeDirective, ImplementsDirective, InnerClassDirective,
+    InnerClassesAttrDirective, MethodDirective, PackageDirective, RnsInstruction, RnsModule,
+    RnsOperand, SuperDirective,
 };
 use crate::diagnostic::Diagnostic;
 use crate::instruction::{INSTRUCTION_SPECS, InstructionOperand};
@@ -10,7 +11,9 @@ use crate::parser::error::{
     TrailingTokensErrContext, UnexpectedTokenContext,
 };
 use crate::parser::warning::ParserWarning;
-use crate::token::type_hint::{RefTypeHint, TypeHint, TypeHintKind, TypeHintOperandName};
+use crate::token::type_hint::{
+    RefTypeHint, TypeHint, TypeHintKey, TypeHintKind, TypeHintOperandName,
+};
 use crate::token::{RnsFlag, RnsToken, RnsTokenKind, Span, Spanned};
 use std::collections::HashMap;
 use std::hash::Hash;
@@ -65,6 +68,7 @@ struct ParsedClassDirective {
 
     super_directives: Vec<(Span, TypeHint)>,
     package_directives: Vec<(Span, String)>,
+    implements_directives: Vec<(Span, TypeHint)>,
 
     inner_classes: Vec<ParsedInnerDirective>,
     inner_classes_attrs: Vec<ParsedInnerClassesAttrDirective>,
@@ -77,6 +81,7 @@ struct ParsedInnerDirective {
     name: Option<TypeHint>,
     flags: HashMap<RnsClassFlag, Span>,
     super_directives: Vec<(Span, TypeHint)>,
+    implements_directives: Vec<(Span, TypeHint)>,
     mangled_name_dirs: Vec<(Span, TypeHint)>,
     method_dirs: Vec<MethodDirective>,
 }
@@ -895,6 +900,7 @@ impl RnsParser {
             .map_err(|e| self.diagnostic.push(*e))
             .ok();
         let mut super_directives = Vec::new();
+        let mut implements_directives = Vec::new();
         let mut mangled_name_dirs = Vec::new();
         let mut method_dirs = Vec::new();
 
@@ -920,6 +926,11 @@ impl RnsParser {
                         super_directives.push(super_dir);
                     } else {
                         reported_errs.insert(ErrKind::Super);
+                    }
+                }
+                RnsToken::DotImplements(_) => {
+                    if let Some(implements_dir) = self.parse_implements_directive() {
+                        implements_directives.push(implements_dir);
                     }
                 }
                 RnsToken::DotMangledName(_) => {
@@ -952,6 +963,7 @@ impl RnsParser {
                     self.anchor(&[
                         RnsTokenKind::DotMethod,
                         RnsTokenKind::DotSuper,
+                        RnsTokenKind::DotImplements,
                         RnsTokenKind::DotInnerEnd,
                     ]);
                 }
@@ -964,6 +976,7 @@ impl RnsParser {
             reported_errs,
             flags,
             super_directives,
+            implements_directives,
             mangled_name_dirs,
             method_dirs,
         }
@@ -1065,6 +1078,17 @@ impl RnsParser {
         }
     }
 
+    fn parse_implements_directive(&mut self) -> Option<(Span, TypeHint)> {
+        let implements_token = self.next_token();
+        let interface_name = self
+            .parse_operand_or_type_hint(OperandErrPosContext::ImplementsName, TypeHintKind::Class)
+            .map_err(|e| self.diagnostic.push(*e))
+            .ok();
+
+        self.verify_trailing_tokens(TrailingTokensErrContext::Implements);
+        interface_name.map(|name| (implements_token.span(), name))
+    }
+
     fn parse_class(&mut self) -> Result<(), Box<Diagnostic>> {
         self.class_dir.class_dir_span = self.anchor_class_directive()?;
         self.class_dir.access_flags = self.parse_class_access_flags();
@@ -1087,10 +1111,16 @@ impl RnsParser {
                     self.class_dir.method_dirs.push(method_dir);
                 }
                 RnsToken::DotSuper(_) => {
+                    // TODO: why I can't handle this branch inside parse_super_directive
                     if let Some(super_dir) = self.parse_super_directive() {
                         self.class_dir.super_directives.push(super_dir);
                     } else {
                         self.class_dir.reported_errs.insert(ErrKind::Super);
+                    }
+                }
+                RnsToken::DotImplements(_) => {
+                    if let Some(implements_dir) = self.parse_implements_directive() {
+                        self.class_dir.implements_directives.push(implements_dir);
                     }
                 }
                 RnsToken::DotClassEnd(_) => {
@@ -1116,7 +1146,11 @@ impl RnsParser {
                     self.diagnostic.push(unexpected_error.into());
                     // TODO: test unknown_token .super/.method etc.
                     // TODO:
-                    self.anchor(&[RnsTokenKind::DotMethod, RnsTokenKind::DotSuper]);
+                    self.anchor(&[
+                        RnsTokenKind::DotMethod,
+                        RnsTokenKind::DotSuper,
+                        RnsTokenKind::DotImplements,
+                    ]);
                 }
             }
         }
@@ -1250,6 +1284,47 @@ impl RnsParser {
             }
         }
     }
+
+    fn collect_implements_directives(
+        &mut self,
+        implements_directives: Vec<(Span, TypeHint)>,
+    ) -> Vec<ImplementsDirective> {
+        let mut first_declarations =
+            HashMap::<TypeHintKey, Span>::with_capacity(implements_directives.len());
+        let mut result = Vec::with_capacity(implements_directives.len());
+
+        for (dir_span, name) in implements_directives {
+            let key = name.key();
+            if let Some(first_span) = first_declarations.get(&key).copied() {
+                self.diagnostic.push(
+                    ParserWarning::DuplicateImplements {
+                        interface_name: name.value(),
+                        first_span,
+                        duplicate_span: dir_span,
+                    }
+                    .into(),
+                );
+            } else {
+                first_declarations.insert(key, dir_span);
+            }
+            result.push(ImplementsDirective { dir_span, name });
+        }
+
+        result
+    }
+
+    fn take_implements_directives(&mut self) -> Vec<ImplementsDirective> {
+        let implements_directives = std::mem::take(&mut self.class_dir.implements_directives);
+        self.collect_implements_directives(implements_directives)
+    }
+
+    fn take_inner_implements_directives(
+        &mut self,
+        inner_dir: &mut ParsedInnerDirective,
+    ) -> Vec<ImplementsDirective> {
+        let implements_directives = std::mem::take(&mut inner_dir.implements_directives);
+        self.collect_implements_directives(implements_directives)
+    }
 }
 
 // TODO: clean up
@@ -1258,6 +1333,7 @@ fn map_inner(
     mut parsed_inner_directive: ParsedInnerDirective,
 ) -> InnerClassDirective {
     let super_dir = instance.take_inner_super_directive(&mut parsed_inner_directive);
+    let interfaces = instance.take_inner_implements_directives(&mut parsed_inner_directive);
     let mangled_name_dir = {
         let mut mangled_vec = std::mem::take(&mut parsed_inner_directive.mangled_name_dirs);
 
@@ -1277,6 +1353,7 @@ fn map_inner(
         dir_span: parsed_inner_directive.dir_span,
         name: parsed_inner_directive.name,
         super_dir,
+        interfaces,
         mangled_name_dir,
         flags: parsed_inner_directive.flags,
         methods: parsed_inner_directive.method_dirs,
@@ -1360,6 +1437,7 @@ pub fn parse(tokens: Vec<RnsToken>, eof_span: Span) -> Result<RnsModule, Vec<Dia
 
     let package = instance.take_package_directive();
     let super_dir = instance.take_super_directive();
+    let interfaces = instance.take_implements_directives();
     let class_dir = ClassDirective {
         dir_span: instance.class_dir.class_dir_span,
         name: instance.class_dir.class_name.take(),
@@ -1370,6 +1448,7 @@ pub fn parse(tokens: Vec<RnsToken>, eof_span: Span) -> Result<RnsModule, Vec<Dia
         package,
         class_dir,
         super_dir,
+        interfaces,
         diagnostics: instance.diagnostic,
         methods: instance.class_dir.method_dirs,
         inner_classes,

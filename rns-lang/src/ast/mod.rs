@@ -11,6 +11,7 @@ pub struct RnsModule {
     pub package: Option<PackageDirective>,
     pub class_dir: ClassDirective,
     pub super_dir: Option<SuperDirective>,
+    pub interfaces: Vec<ImplementsDirective>,
     pub diagnostics: Vec<Diagnostic>,
     pub methods: Vec<MethodDirective>,
     pub inner_classes: Vec<InnerClassDirective>,
@@ -27,6 +28,11 @@ pub struct SuperDirective {
     pub name: TypeHint,
 }
 
+pub struct ImplementsDirective {
+    pub dir_span: Span,
+    pub name: TypeHint,
+}
+
 pub struct ClassDirective {
     pub dir_span: Span,
     pub name: Option<TypeHint>,
@@ -37,6 +43,7 @@ pub struct InnerClassDirective {
     pub dir_span: Span,
     pub name: Option<TypeHint>,
     pub super_dir: Option<SuperDirective>,
+    pub interfaces: Vec<ImplementsDirective>,
     pub mangled_name_dir: Option<TypeHint>,
     pub flags: HashMap<RnsClassFlag, Span>,
     pub methods: Vec<MethodDirective>,

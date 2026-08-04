@@ -867,11 +867,17 @@ impl IntoDiagnostic for ParserError {
                         format!("{} {}", err_ctx.directive_name(), syntax),
                     ),
                 };
+                let article = if matches!(err_ctx, OperandErrPosContext::ImplementsName) {
+                    "an"
+                } else {
+                    "a"
+                };
                 Some(
                     format!(
-                        "Provide a {} {}, e.g.:\n\
+                        "Provide {} {} {}, e.g.:\n\
                          {}",
-                        err_ctx, location, example,
+                        article,
+                         err_ctx, location, example,
                     )
                     .into(),
                 )

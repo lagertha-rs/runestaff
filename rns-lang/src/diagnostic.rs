@@ -8,6 +8,7 @@ use std::ops::Range;
 pub const JVMS_CODE_1: &str = "JVMS-001";
 
 pub const WARN_CODE_1: &str = "W-001";
+pub const WARN_CODE_3: &str = "W-003";
 
 pub const ERR_CODE_UNCLOSED_IDENT: &str = "E-001";
 pub const ERR_CODE_UNKNOWN_DIR: &str = "E-002";
@@ -54,6 +55,7 @@ pub const ERR_CODE_MULTIPLE_INNER_CLASS: &str = "E-042";
 pub const ERR_CODE_MULTIPLE_OUTER_CLASS: &str = "E-043";
 pub const ERR_CODE_MULTIPLE_INNER_NAME: &str = "E-044";
 pub const ERR_CODE_PACKAGE_NON_CLASS_CONFLICT: &str = "E-045";
+pub const ERR_CODE_IMPLEMENTS_TRAILING_TOK: &str = "E-046";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DiagnosticLabel {

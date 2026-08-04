@@ -94,7 +94,7 @@ pub const TYPE_HINT_INVOKE_DYNAMIC: &str = "invoke_dynamic";
 pub const TYPE_HINT_MODULE: &str = "module";
 pub const TYPE_HINT_PACKAGE: &str = "package";
 
-#[derive(Debug, Eq, PartialEq, Clone, Copy)]
+#[derive(Debug, Eq, PartialEq, Clone, Copy, Hash)]
 pub enum TypeHintKind {
     CpIndex,
     Utf8,
@@ -325,7 +325,69 @@ pub enum TypeHint {
     Package,
 }
 
+/// Hashable semantic representation of a type hint, without source spans.
+#[derive(Debug, Eq, PartialEq, Clone, Hash)]
+pub enum TypeHintKey {
+    CpIndex(u16),
+    Utf8(String),
+    Integer(i32),
+    String(String),
+    Class(String),
+    Methodref {
+        class: String,
+        name: String,
+        descriptor: String,
+    },
+    Fieldref {
+        class: String,
+        name: String,
+        descriptor: String,
+    },
+    InterfaceMethodref,
+    Float(u32),
+    Long(i64),
+    Double(u64),
+    NameAndType,
+    MethodHandle,
+    MethodType,
+    Dynamic,
+    InvokeDynamic,
+    Module,
+    Package,
+}
+
 impl TypeHint {
+    pub fn key(&self) -> TypeHintKey {
+        match self {
+            Self::CpIndex(_, value) => TypeHintKey::CpIndex(value.value),
+            Self::Utf8(_, value) => TypeHintKey::Utf8(value.value.clone()),
+            Self::Integer(_, value) => TypeHintKey::Integer(value.value),
+            Self::String(_, value) => TypeHintKey::String(value.value.clone()),
+            Self::Class(_, value) => TypeHintKey::Class(value.value.clone()),
+            Self::Methodref(reference) => TypeHintKey::Methodref {
+                class: reference.class.value.clone(),
+                name: reference.name.value.clone(),
+                descriptor: reference.descriptor.value.clone(),
+            },
+            Self::Fieldref(reference) => TypeHintKey::Fieldref {
+                class: reference.class.value.clone(),
+                name: reference.name.value.clone(),
+                descriptor: reference.descriptor.value.clone(),
+            },
+            Self::InterfaceMethodref => TypeHintKey::InterfaceMethodref,
+            Self::Float(_, value) => TypeHintKey::Float(value.value.to_bits()),
+            Self::Long(_, value) => TypeHintKey::Long(value.value),
+            Self::Double(_, value) => TypeHintKey::Double(value.value.to_bits()),
+            Self::NameAndType => TypeHintKey::NameAndType,
+            Self::MethodHandle => TypeHintKey::MethodHandle,
+            Self::MethodType => TypeHintKey::MethodType,
+            Self::Dynamic => TypeHintKey::Dynamic,
+            Self::InvokeDynamic => TypeHintKey::InvokeDynamic,
+            Self::Module => TypeHintKey::Module,
+            Self::Package => TypeHintKey::Package,
+        }
+    }
+
     pub fn token_name_with_value(&self) -> String {
         match self {
             Self::CpIndex(_, value) => format!("{} {}", TYPE_HINT_AT_CP_IDX, value.value),
