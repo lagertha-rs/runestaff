@@ -3,7 +3,7 @@ use crate::disassembler::constant_pool::fmt_cp_entry_rns;
 use crate::disassembler::flags::fmt_class_flags_rns;
 use crate::disassembler::indent_write::Indented;
 use crate::disassembler::method::fmt_method_rns;
-use crate::token::{DIRECTIVE_DOT_CLASS_END, DIRECTIVE_DOT_SUPER};
+use crate::token::{DIRECTIVE_DOT_CLASS_END, DIRECTIVE_DOT_IMPLEMENTS, DIRECTIVE_DOT_SUPER};
 use lvm_class::ClassFile;
 use std::fmt::Write as _;
 
@@ -25,11 +25,27 @@ fn fmt_super_class(class: &ClassFile, ind: &mut Indented) -> DisasmResult<()> {
     Ok(())
 }
 
+fn fmt_interfaces(class: &ClassFile, ind: &mut Indented) -> DisasmResult<()> {
+    if !class.interfaces.is_empty() {
+        writeln!(ind)?;
+    }
+
+    for interface in &class.interfaces {
+        write!(ind, "{} ", DIRECTIVE_DOT_IMPLEMENTS)?;
+        fmt_cp_entry_rns(ind, &class.cp, *interface)?;
+        writeln!(ind)?;
+    }
+
+    Ok(())
+}
+
 pub(crate) fn fmt_rns(class: &ClassFile) -> DisasmResult<String> {
     let mut out = String::new();
     let mut ind = Indented::new(&mut out);
     fmt_signature(class, &mut ind)?;
     fmt_super_class(class, &mut ind)?;
+    fmt_interfaces(class, &mut ind)?;
+
     writeln!(ind)?;
 
     for (i, method) in class.methods.iter().enumerate() {
