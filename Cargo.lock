@@ -577,9 +577,9 @@ dependencies = [
 
 [[package]]
 name = "lvm-class"
-version = "0.7.0"
+version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f0fe75419ab1a135f2e33971e1db139a5e2452a41178bfe8123b2ef9e8d6ad05"
+checksum = "638bb4f0d8d337270615e4089bb46322442e43857964a164846ee314a126711c"
 dependencies = [
  "lvm-common",
  "num_enum",
@@ -587,9 +587,9 @@ dependencies = [
 
 [[package]]
 name = "lvm-common"
-version = "0.7.0"
+version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7caa66aef2956ec75116bc03567f41434c426850b93fe8a1a2783586f73ec456"
+checksum = "68648c701396bba3ddcd6c9a796fcf8a2ef41674d24e8664ea1df76b27058f53"
 dependencies = [
  "num_enum",
  "tracing-subscriber",
