@@ -1,0 +1,29 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+not generated
+----- INPUT -----
+; Tests that .implements after .class_end is rejected.
+; Expected error: .implements is outside a class definition.
+
+.class public ImplementsAfterClass
+.super java/lang/Object
+.class_end
+.implements outside/After
+----- STDERR -----
+[E-008] Error: unexpected directive after class definition
+   ╭─[ test_data/rns_integration/error/parser/outside_class_directive/after_class_dir/implements.rns:7:1 ]
+   │
+ 7 │ .implements outside/After
+   │ ─────┬─────  
+   │      ╰─────── valid contexts for .implements directive are: 'class body', 'inner body'.
+   │ 
+   │ Help: Ensure all code is declared inside a '.class' directive.
+   │ 
+   │ Note: For more details see:
+   │       https://rune.lagertha-vm.com/errors/E-008
+───╯
+----- JAVAP -----
+not generated

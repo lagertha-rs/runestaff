@@ -1,0 +1,41 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+.class public ImplementsAccessFlag
+.super java/lang/Object
+
+.implements public
+
+.class_end
+----- INPUT -----
+; Tests an access flag used as a direct-interface name.
+; Expected warning: reserved-like identifier; assembly succeeds.
+
+.class public ImplementsAccessFlag
+.super java/lang/Object
+.implements public
+.class_end
+----- STDERR -----
+[TODO] Warning: TODO: reserved-like identifier used as name
+----- JAVAP -----
+Classfile <TEMP_DIR>/ImplementsAccessFlag.class
+  Last modified <DATE>; size 86 bytes
+  SHA-256 checksum 243d9c28aee1c63dd5622a536f26a362d1538635891373d0d9742e1c8fba7a22
+public class ImplementsAccessFlag implements public
+  minor version: 0
+  major version: 69
+  flags: (0x0001) ACC_PUBLIC
+  this_class: #3                          // ImplementsAccessFlag
+  super_class: #1                         // java/lang/Object
+  interfaces: 1, fields: 0, methods: 0, attributes: 0
+Constant pool:
+  #1 = Class              #2              // java/lang/Object
+  #2 = Utf8               java/lang/Object
+  #3 = Class              #4              // ImplementsAccessFlag
+  #4 = Utf8               ImplementsAccessFlag
+  #5 = Class              #6              // public
+  #6 = Utf8               public
+{
+}

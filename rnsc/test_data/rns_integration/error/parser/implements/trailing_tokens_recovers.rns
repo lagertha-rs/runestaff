@@ -1,0 +1,10 @@
+; Tests recovery after trailing tokens on a direct-interface declaration.
+; Expected errors: trailing tokens and the subsequent class-body token.
+
+.class public InterfaceTrailingTokensRecovery
+.super java/lang/Object
+.implements trailing/One unexpected_token
+
+unknown_token
+
+.class_end

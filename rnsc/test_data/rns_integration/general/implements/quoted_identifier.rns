@@ -1,0 +1,7 @@
+; Tests a quoted identifier used as a direct-interface name.
+; Expected: success; quotes are syntax and are not retained in the class name.
+
+.class public ImplementsStringName
+.super java/lang/Object
+.implements "InterfaceName"
+.class_end

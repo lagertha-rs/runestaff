@@ -1,0 +1,54 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+.class public DuplicateInterface
+.super java/lang/Object
+
+.implements duplicate/One
+.implements duplicate/One
+
+.class_end
+----- INPUT -----
+; Tests duplicate direct-interface declarations.
+; Expected warning: duplicate declaration; assembly succeeds and preserves both entries.
+
+.class public DuplicateInterface
+.super java/lang/Object
+.implements duplicate/One
+.implements duplicate/One
+.class_end
+----- STDERR -----
+[W-003] Warning: duplicate .implements directive for interface 'duplicate/One'
+   ╭─[ test_data/rns_integration/rns_warn/implements/multiple_definitions.rns:7:1 ]
+   │
+ 6 │ .implements duplicate/One
+   │ ─────┬─────  
+   │      ╰─────── first .implements 'duplicate/One' declared here
+ 7 │ .implements duplicate/One
+   │ ─────┬─────  
+   │      ╰─────── duplicate declaration
+   │ 
+   │ Note: The assembled class will reference this interface multiple times. Remove the duplicate declaration if it is not intentional.
+───╯
+----- JAVAP -----
+Classfile <TEMP_DIR>/DuplicateInterface.class
+  Last modified <DATE>; size 93 bytes
+  SHA-256 checksum 175f6e985f5a9aea873c67b2beea53bd84ff18c4ff77e92831f6a8ad42883b33
+public class DuplicateInterface implements duplicate.One,duplicate.One
+  minor version: 0
+  major version: 69
+  flags: (0x0001) ACC_PUBLIC
+  this_class: #3                          // DuplicateInterface
+  super_class: #1                         // java/lang/Object
+  interfaces: 2, fields: 0, methods: 0, attributes: 0
+Constant pool:
+  #1 = Class              #2              // java/lang/Object
+  #2 = Utf8               java/lang/Object
+  #3 = Class              #4              // DuplicateInterface
+  #4 = Utf8               DuplicateInterface
+  #5 = Class              #6              // duplicate/One
+  #6 = Utf8               duplicate/One
+{
+}

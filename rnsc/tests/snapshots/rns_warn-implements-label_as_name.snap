@@ -1,0 +1,41 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+.class public ImplementsLabelName
+.super java/lang/Object
+
+.implements label
+
+.class_end
+----- INPUT -----
+; Tests a label used as a direct-interface name.
+; Expected warning: reserved-like identifier; assembly succeeds.
+
+.class public ImplementsLabelName
+.super java/lang/Object
+.implements label:
+.class_end
+----- STDERR -----
+[TODO] Warning: TODO: reserved-like identifier used as name
+----- JAVAP -----
+Classfile <TEMP_DIR>/ImplementsLabelName.class
+  Last modified <DATE>; size 84 bytes
+  SHA-256 checksum 44c22906a6d35f0da2f340847072248ebfeafdcab0e0cb4cc40d4b4cb2efe7f9
+public class ImplementsLabelName implements label
+  minor version: 0
+  major version: 69
+  flags: (0x0001) ACC_PUBLIC
+  this_class: #3                          // ImplementsLabelName
+  super_class: #1                         // java/lang/Object
+  interfaces: 1, fields: 0, methods: 0, attributes: 0
+Constant pool:
+  #1 = Class              #2              // java/lang/Object
+  #2 = Utf8               java/lang/Object
+  #3 = Class              #4              // ImplementsLabelName
+  #4 = Utf8               ImplementsLabelName
+  #5 = Class              #6              // label
+  #6 = Utf8               label
+{
+}

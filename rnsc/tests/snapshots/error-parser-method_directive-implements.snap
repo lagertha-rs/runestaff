@@ -1,0 +1,33 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+not generated
+----- INPUT -----
+; Tests that .implements inside a method body is rejected.
+; Expected error: E-017 (unexpected token in method body)
+
+.class public ImplementsInMethod
+.super java/lang/Object
+
+.method main ()V
+    .implements invalid/InMethod
+.method_end
+
+.class_end
+----- STDERR -----
+[E-017] Error: unexpected directive method body
+   ╭─[ test_data/rns_integration/error/parser/method_directive/implements.rns:8:5 ]
+   │
+ 8 │     .implements invalid/InMethod
+   │     ─────┬─────  
+   │          ╰─────── unexpected token
+   │ 
+   │ Help: Check the syntax of the method body and ensure all tokens are valid.
+   │ 
+   │ Note: For more details see:
+   │       https://rune.lagertha-vm.com/errors/E-017
+───╯
+----- JAVAP -----
+not generated

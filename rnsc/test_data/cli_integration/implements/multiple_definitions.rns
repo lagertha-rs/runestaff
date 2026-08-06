@@ -1,0 +1,8 @@
+; Tests duplicate-interface warning visibility and quiet-mode suppression.
+; Expected: default emits warning; -q suppresses warning; both assemble.
+
+.class public DuplicateInterfaceCli
+.super java/lang/Object
+.implements duplicate/One
+.implements duplicate/One
+.class_end

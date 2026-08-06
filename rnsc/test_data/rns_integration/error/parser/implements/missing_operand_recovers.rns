@@ -1,0 +1,10 @@
+; Tests recovery after a missing direct-interface operand.
+; Expected errors: missing .implements operand and the subsequent class-body token.
+
+.class public MissingInterfaceOperandRecovery
+.super java/lang/Object
+.implements
+
+unknown_token
+
+.class_end

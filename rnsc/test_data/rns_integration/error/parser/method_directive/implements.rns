@@ -1,0 +1,11 @@
+; Tests that .implements inside a method body is rejected.
+; Expected error: E-017 (unexpected token in method body)
+
+.class public ImplementsInMethod
+.super java/lang/Object
+
+.method main ()V
+    .implements invalid/InMethod
+.method_end
+
+.class_end

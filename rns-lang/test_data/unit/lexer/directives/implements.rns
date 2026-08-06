@@ -1,0 +1,5 @@
+.class public LexerImplements
+.implements first/Interface
+.implements second/Interface
+.super java/lang/Object
+.class_end

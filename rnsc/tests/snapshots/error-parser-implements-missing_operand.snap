@@ -1,0 +1,32 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+not generated
+----- INPUT -----
+; Tests a direct-interface declaration without an operand.
+; Expected error: missing .implements operand.
+
+.class public MissingInterfaceOperand
+.super java/lang/Object
+.implements
+.class_end
+----- STDERR -----
+[E-020] Error: missing class name after '.implements'
+   ╭─[ test_data/rns_integration/error/parser/implements/missing_operand.rns:6:1 ]
+   │
+ 6 │ .implements
+   │ ─────┬─────│ 
+   │      ╰─────── the '.implements' directive requires a interface name as operand
+   │            │ 
+   │            ╰─ but class name is missing
+   │ 
+   │ Help: Provide an interface name after the '.implements' directive, e.g.:
+   │       .implements <class_name>
+   │ 
+   │ Note: For more details see:
+   │       https://rune.lagertha-vm.com/errors/E-020
+───╯
+----- JAVAP -----
+not generated

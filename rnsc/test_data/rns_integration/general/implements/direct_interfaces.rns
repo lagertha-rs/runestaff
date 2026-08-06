@@ -1,0 +1,8 @@
+; Tests repeatable direct-interface declarations on a top-level class.
+; Expected: success; javap lists alpha/First then beta/Second in declaration order.
+
+.class public DirectInterfaces
+.super java/lang/Object
+.implements alpha/First
+.implements beta/Second
+.class_end

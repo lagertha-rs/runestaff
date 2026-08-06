@@ -214,7 +214,7 @@ impl RnsModule {
         };
 
         // Extract inner classes before consuming self
-        let inner_classes = std::mem::take(&mut self.inner_classes);
+        let mut inner_classes = std::mem::take(&mut self.inner_classes);
 
         let (class_file, mut diagnostics) = self.into_class_file(&inner_classes);
         let bytes = class_file.map(|cf| cf.to_bytes());
@@ -224,7 +224,7 @@ impl RnsModule {
             classes.insert(full_class_name.clone(), b);
 
             // Generate class files for inner classes
-            for inner in &inner_classes {
+            for inner in &mut inner_classes {
                 if let Some(inner_bytes) =
                     Self::build_inner_class_file(inner, &package, &class_name, &mut diagnostics)
                 {
@@ -502,7 +502,7 @@ impl RnsModule {
     }
 
     fn build_inner_class_file(
-        inner: &InnerClassDirective,
+        inner: &mut InnerClassDirective,
         package: &str,
         outer_class_name: &str,
         diagnostics: &mut Vec<Diagnostic>,
@@ -579,10 +579,21 @@ impl RnsModule {
             methods.push(Self::build_method(&mut cp_builder, method, diagnostics));
         }
 
+        let rns_interfaces = std::mem::take(&mut inner.interfaces);
+        let mut interfaces = Vec::with_capacity(rns_interfaces.len());
+        for rns_interface in rns_interfaces {
+            // TODO: somewhere should be warn when th isn't class cp type
+            interfaces.push(Self::add_type_hint_to_cp(
+                &mut cp_builder,
+                rns_interface.name,
+            ));
+        }
+
         let mut class_file = ClassFileBuilder::new(0, 69, cp_builder.build())
             .access_flags(class_flags)
             .this_class(Some(this_cp_id))
             .super_class(super_cp_id)
+            .interfaces(interfaces)
             .methods(methods)
             .build();
 
