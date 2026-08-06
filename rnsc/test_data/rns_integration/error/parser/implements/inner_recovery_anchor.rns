@@ -1,0 +1,14 @@
+; Tests inner-body recovery stops at a following .implements directive.
+; Expected errors: unexpected inner-body token, then missing .implements operand.
+
+.class public InnerImplementsRecoveryAnchor
+.super java/lang/Object
+
+.inner Child
+    .super java/lang/Object
+
+    unknown_token
+    .implements
+.inner_end
+
+.class_end

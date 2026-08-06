@@ -1,0 +1,98 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+## InnerDuplicateInterface$Child ##
+.class InnerDuplicateInterface$Child
+.super java/lang/Object
+
+.implements duplicate/Nested
+.implements duplicate/Nested
+
+.class_end
+
+## InnerDuplicateInterface ##
+.class public InnerDuplicateInterface
+.super java/lang/Object
+
+.class_end
+----- INPUT -----
+; Tests duplicate direct-interface declarations on a nested class.
+; Expected warning: duplicate declaration; both nested entries are preserved.
+
+.class public InnerDuplicateInterface
+.super java/lang/Object
+
+.inner Child
+    .super java/lang/Object
+    .implements duplicate/Nested
+    .implements duplicate/Nested
+.inner_end
+
+.class_end
+----- STDERR -----
+[W-003] Warning: duplicate .implements directive for interface 'duplicate/Nested'
+    ╭─[ test_data/rns_integration/rns_warn/implements/inner_multiple_definitions.rns:10:5 ]
+    │
+  9 │     .implements duplicate/Nested
+    │     ─────┬─────  
+    │          ╰─────── first .implements 'duplicate/Nested' declared here
+ 10 │     .implements duplicate/Nested
+    │     ─────┬─────  
+    │          ╰─────── duplicate declaration
+    │ 
+    │ Note: The assembled class will reference this interface multiple times. Remove the duplicate declaration if it is not intentional.
+────╯
+----- JAVAP -----
+## InnerDuplicateInterface$Child ##
+Classfile <TEMP_DIR>/InnerDuplicateInterface$Child.class
+  Last modified <DATE>; size 175 bytes
+  SHA-256 checksum c7d983bf79541469005ab0f1ea5661def76686d2eb3ff248b57b977e91dcf2ac
+class InnerDuplicateInterface$Child implements duplicate.Nested,duplicate.Nested
+  minor version: 0
+  major version: 69
+  flags: (0x0000)
+  this_class: #3                          // InnerDuplicateInterface$Child
+  super_class: #1                         // java/lang/Object
+  interfaces: 2, fields: 0, methods: 0, attributes: 1
+Constant pool:
+   #1 = Class              #2             // java/lang/Object
+   #2 = Utf8               java/lang/Object
+   #3 = Class              #4             // InnerDuplicateInterface$Child
+   #4 = Utf8               InnerDuplicateInterface$Child
+   #5 = Class              #6             // InnerDuplicateInterface
+   #6 = Utf8               InnerDuplicateInterface
+   #7 = Utf8               Child
+   #8 = Utf8               InnerClasses
+   #9 = Class              #10            // duplicate/Nested
+  #10 = Utf8               duplicate/Nested
+{
+}
+InnerClasses:
+  #7= #3 of #5;                           // Child=class InnerDuplicateInterface$Child of class InnerDuplicateInterface
+
+## InnerDuplicateInterface ##
+Classfile <TEMP_DIR>/InnerDuplicateInterface.class
+  Last modified <DATE>; size 149 bytes
+  SHA-256 checksum 42a56626a3e6b326fa568879b0ec6f992591a9717322ae697929311fe8d4f59e
+public class InnerDuplicateInterface
+  minor version: 0
+  major version: 69
+  flags: (0x0001) ACC_PUBLIC
+  this_class: #3                          // InnerDuplicateInterface
+  super_class: #1                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 0, attributes: 1
+Constant pool:
+  #1 = Class              #2              // java/lang/Object
+  #2 = Utf8               java/lang/Object
+  #3 = Class              #4              // InnerDuplicateInterface
+  #4 = Utf8               InnerDuplicateInterface
+  #5 = Utf8               InnerClasses
+  #6 = Utf8               Child
+  #7 = Class              #8              // InnerDuplicateInterface$Child
+  #8 = Utf8               InnerDuplicateInterface$Child
+{
+}
+InnerClasses:
+  #6= #7 of #3;                           // Child=class InnerDuplicateInterface$Child of class InnerDuplicateInterface

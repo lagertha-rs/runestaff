@@ -13,17 +13,17 @@ not generated
 .implements
 .class_end
 ----- STDERR -----
-[E-020] Error: missing class name after '.implements'
+[E-020] Error: missing interface name after '.implements'
    ╭─[ test_data/rns_integration/error/parser/implements/missing_operand.rns:6:1 ]
    │
  6 │ .implements
    │ ─────┬─────│ 
-   │      ╰─────── the '.implements' directive requires a interface name as operand
+   │      ╰─────── the '.implements' directive requires an interface name as operand
    │            │ 
-   │            ╰─ but class name is missing
+   │            ╰─ but interface name is missing
    │ 
    │ Help: Provide an interface name after the '.implements' directive, e.g.:
-   │       .implements <class_name>
+   │       .implements <interface_name>
    │ 
    │ Note: For more details see:
    │       https://rune.lagertha-vm.com/errors/E-020

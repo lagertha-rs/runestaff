@@ -1,0 +1,14 @@
+; Tests that .implements inside a code body is rejected.
+; Expected error: E-021 (invalid instruction)
+
+.class public ImplementsInCode
+.super java/lang/Object
+
+.method public static main ()V
+    .code stack 0 locals 0
+      .implements invalid/InCode
+      return
+    .code_end
+.method_end
+
+.class_end

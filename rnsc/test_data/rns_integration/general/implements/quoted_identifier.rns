@@ -3,5 +3,5 @@
 
 .class public ImplementsStringName
 .super java/lang/Object
-.implements "InterfaceName"
+.implements "Interface Name"
 .class_end

@@ -1,0 +1,51 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+not generated
+----- INPUT -----
+; Tests inner-body recovery stops at a following .implements directive.
+; Expected errors: unexpected inner-body token, then missing .implements operand.
+
+.class public InnerImplementsRecoveryAnchor
+.super java/lang/Object
+
+.inner Child
+    .super java/lang/Object
+
+    unknown_token
+    .implements
+.inner_end
+
+.class_end
+----- STDERR -----
+[E-034] Error: unexpected identifier inner class body
+    ╭─[ test_data/rns_integration/error/parser/implements/inner_recovery_anchor.rns:10:5 ]
+    │
+ 10 │     unknown_token
+    │     ──────┬──────  
+    │           ╰──────── unexpected token
+    │ 
+    │ Help: Check the syntax of the inner class body and ensure all tokens are valid.
+    │ 
+    │ Note: For more details see:
+    │       https://rune.lagertha-vm.com/errors/E-034
+────╯
+[E-020] Error: missing interface name after '.implements'
+    ╭─[ test_data/rns_integration/error/parser/implements/inner_recovery_anchor.rns:11:5 ]
+    │
+ 11 │     .implements
+    │     ─────┬─────│ 
+    │          ╰─────── the '.implements' directive requires an interface name as operand
+    │                │ 
+    │                ╰─ but interface name is missing
+    │ 
+    │ Help: Provide an interface name after the '.implements' directive, e.g.:
+    │       .implements <interface_name>
+    │ 
+    │ Note: For more details see:
+    │       https://rune.lagertha-vm.com/errors/E-020
+────╯
+----- JAVAP -----
+not generated

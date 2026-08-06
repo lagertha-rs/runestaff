@@ -1,12 +1,41 @@
 use crate::disassembler::indent_write::Indented;
 use crate::disassembler::{DisasmError, DisasmResult};
-use lvm_class::constant_pool::{ConstantEntry, ConstantPool};
+use crate::token::type_hint::{TYPE_HINT_AT_CLASS, TYPE_HINT_AT_STRING, TYPE_HINT_AT_UTF8};
+use lvm_class::constant_pool::{ConstantEntry, ConstantKind, ConstantPool};
 use std::fmt::Write as _;
 
 fn get_raw_entry(cp: &ConstantPool, idx: u16) -> DisasmResult<&ConstantEntry> {
     cp.inner
         .get(idx as usize)
         .ok_or(DisasmError::ConstantNotFound(idx))
+}
+
+fn fmt_entry_kind_to_rns_th(ind: &mut Indented, kind: ConstantKind) -> DisasmResult<()> {
+    let th_str = match kind {
+        ConstantKind::Utf8 => TYPE_HINT_AT_UTF8,
+        ConstantKind::Class => TYPE_HINT_AT_CLASS,
+        ConstantKind::String => TYPE_HINT_AT_STRING,
+        other => unimplemented!(
+            "formatting constant pool entry kind {other:?} to RNS type hint is not implemented yet"
+        ),
+    };
+    write!(ind, "{th_str} ")?;
+    Ok(())
+}
+
+// TODO: this one should be used everywhere instead of fmt_cp_entry_rns. and find better name
+pub(crate) fn fmt_cp_entry_with_expected_kind_rns(
+    ind: &mut Indented,
+    cp: &ConstantPool,
+    idx: u16,
+    cp_entry_type: ConstantKind,
+) -> DisasmResult<()> {
+    let entry = get_raw_entry(cp, idx)?;
+    let entry_kind = entry.get_kind();
+    if entry_kind != cp_entry_type {
+        fmt_entry_kind_to_rns_th(ind, entry_kind)?;
+    }
+    fmt_entry_rns(entry, ind, cp)
 }
 
 pub(crate) fn fmt_cp_entry_rns(
