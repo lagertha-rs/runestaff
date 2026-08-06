@@ -1,0 +1,89 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+## OuterWithInterfaces$Child ##
+.class OuterWithInterfaces$Child
+.super java/lang/Object
+
+.implements nested/First
+.implements nested/Second
+
+.class_end
+
+## OuterWithInterfaces ##
+.class public OuterWithInterfaces
+.super java/lang/Object
+
+.class_end
+----- INPUT -----
+; Tests direct-interface declarations on a nested class.
+; Expected: success; the generated inner class lists both interfaces in order.
+
+.class public OuterWithInterfaces
+.super java/lang/Object
+
+.inner Child
+    .super java/lang/Object
+    .implements nested/First
+    .implements nested/Second
+.inner_end
+
+.class_end
+----- STDERR -----
+
+----- JAVAP -----
+## OuterWithInterfaces$Child ##
+Classfile <TEMP_DIR>/OuterWithInterfaces$Child.class
+  Last modified <DATE>; size 182 bytes
+  SHA-256 checksum ec439e16f9308500307e50b5359c1a59bd0c7f1e61e9c2995eda42d12827320b
+class OuterWithInterfaces$Child implements nested.First,nested.Second
+  minor version: 0
+  major version: 69
+  flags: (0x0000)
+  this_class: #3                          // OuterWithInterfaces$Child
+  super_class: #1                         // java/lang/Object
+  interfaces: 2, fields: 0, methods: 0, attributes: 1
+Constant pool:
+   #1 = Class              #2             // java/lang/Object
+   #2 = Utf8               java/lang/Object
+   #3 = Class              #4             // OuterWithInterfaces$Child
+   #4 = Utf8               OuterWithInterfaces$Child
+   #5 = Class              #6             // OuterWithInterfaces
+   #6 = Utf8               OuterWithInterfaces
+   #7 = Utf8               Child
+   #8 = Utf8               InnerClasses
+   #9 = Class              #10            // nested/First
+  #10 = Utf8               nested/First
+  #11 = Class              #12            // nested/Second
+  #12 = Utf8               nested/Second
+{
+}
+InnerClasses:
+  #7= #3 of #5;                           // Child=class OuterWithInterfaces$Child of class OuterWithInterfaces
+
+## OuterWithInterfaces ##
+Classfile <TEMP_DIR>/OuterWithInterfaces.class
+  Last modified <DATE>; size 141 bytes
+  SHA-256 checksum 4b8a70a0d2ce7eadfcfbaee050039626fe336764ad7fb0045742b589f3395ad8
+public class OuterWithInterfaces
+  minor version: 0
+  major version: 69
+  flags: (0x0001) ACC_PUBLIC
+  this_class: #3                          // OuterWithInterfaces
+  super_class: #1                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 0, attributes: 1
+Constant pool:
+  #1 = Class              #2              // java/lang/Object
+  #2 = Utf8               java/lang/Object
+  #3 = Class              #4              // OuterWithInterfaces
+  #4 = Utf8               OuterWithInterfaces
+  #5 = Utf8               InnerClasses
+  #6 = Utf8               Child
+  #7 = Class              #8              // OuterWithInterfaces$Child
+  #8 = Utf8               OuterWithInterfaces$Child
+{
+}
+InnerClasses:
+  #6= #7 of #3;                           // Child=class OuterWithInterfaces$Child of class OuterWithInterfaces

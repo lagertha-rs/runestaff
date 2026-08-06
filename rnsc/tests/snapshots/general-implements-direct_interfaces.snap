@@ -1,0 +1,45 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+.class public DirectInterfaces
+.super java/lang/Object
+
+.implements alpha/First
+.implements beta/Second
+
+.class_end
+----- INPUT -----
+; Tests repeatable direct-interface declarations on a top-level class.
+; Expected: success; javap lists alpha/First then beta/Second in declaration order.
+
+.class public DirectInterfaces
+.super java/lang/Object
+.implements alpha/First
+.implements beta/Second
+.class_end
+----- STDERR -----
+
+----- JAVAP -----
+Classfile <TEMP_DIR>/DirectInterfaces.class
+  Last modified <DATE>; size 106 bytes
+  SHA-256 checksum df89fe8d397e1e305cce87ff377792ca0dd7b6dcebc34913383ec33af68fc47f
+public class DirectInterfaces implements alpha.First,beta.Second
+  minor version: 0
+  major version: 69
+  flags: (0x0001) ACC_PUBLIC
+  this_class: #3                          // DirectInterfaces
+  super_class: #1                         // java/lang/Object
+  interfaces: 2, fields: 0, methods: 0, attributes: 0
+Constant pool:
+  #1 = Class              #2              // java/lang/Object
+  #2 = Utf8               java/lang/Object
+  #3 = Class              #4              // DirectInterfaces
+  #4 = Utf8               DirectInterfaces
+  #5 = Class              #6              // alpha/First
+  #6 = Utf8               alpha/First
+  #7 = Class              #8              // beta/Second
+  #8 = Utf8               beta/Second
+{
+}

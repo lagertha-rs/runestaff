@@ -1,0 +1,7 @@
+; Tests a numeric value used as a direct-interface name.
+; Expected: success; numeric value is retained as the operand name.
+
+.class public ImplementsNumericName
+.super java/lang/Object
+.implements 12345
+.class_end

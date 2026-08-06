@@ -1,0 +1,7 @@
+; Tests a direct-interface declaration without an operand.
+; Expected error: missing .implements operand.
+
+.class public MissingInterfaceOperand
+.super java/lang/Object
+.implements
+.class_end

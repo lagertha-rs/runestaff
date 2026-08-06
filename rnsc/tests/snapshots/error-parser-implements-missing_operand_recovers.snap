@@ -1,0 +1,47 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+not generated
+----- INPUT -----
+; Tests recovery after a missing direct-interface operand.
+; Expected errors: missing .implements operand and the subsequent class-body token.
+
+.class public MissingInterfaceOperandRecovery
+.super java/lang/Object
+.implements
+
+unknown_token
+
+.class_end
+----- STDERR -----
+[E-020] Error: missing class name after '.implements'
+   ╭─[ test_data/rns_integration/error/parser/implements/missing_operand_recovers.rns:6:1 ]
+   │
+ 6 │ .implements
+   │ ─────┬─────│ 
+   │      ╰─────── the '.implements' directive requires a interface name as operand
+   │            │ 
+   │            ╰─ but class name is missing
+   │ 
+   │ Help: Provide an interface name after the '.implements' directive, e.g.:
+   │       .implements <class_name>
+   │ 
+   │ Note: For more details see:
+   │       https://rune.lagertha-vm.com/errors/E-020
+───╯
+[E-007] Error: unexpected identifier class body
+   ╭─[ test_data/rns_integration/error/parser/implements/missing_operand_recovers.rns:8:1 ]
+   │
+ 8 │ unknown_token
+   │ ──────┬──────  
+   │       ╰──────── unexpected token
+   │ 
+   │ Help: Check the syntax of the class body and ensure all tokens are valid.
+   │ 
+   │ Note: For more details see:
+   │       https://rune.lagertha-vm.com/errors/E-007
+───╯
+----- JAVAP -----
+not generated

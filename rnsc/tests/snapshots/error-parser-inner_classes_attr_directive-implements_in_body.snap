@@ -1,0 +1,33 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+not generated
+----- INPUT -----
+; Tests that .implements is rejected inside .inner_classes_attr.
+; Expected error: E-037 (unexpected token in inner_classes_attr body)
+
+.class public ImplementsInAttribute
+.super java/lang/Object
+
+.inner_classes_attr
+    .implements invalid/InAttribute
+.inner_classes_attr_end
+
+.class_end
+----- STDERR -----
+[E-037] Error: unexpected directive inner_classes_attr body
+   ╭─[ test_data/rns_integration/error/parser/inner_classes_attr_directive/implements_in_body.rns:8:5 ]
+   │
+ 8 │     .implements invalid/InAttribute
+   │     ─────┬─────  
+   │          ╰─────── unexpected token
+   │ 
+   │ Help: Check the syntax of the inner_classes_attr body and ensure all tokens are valid.
+   │ 
+   │ Note: For more details see:
+   │       https://rune.lagertha-vm.com/errors/E-037
+───╯
+----- JAVAP -----
+not generated

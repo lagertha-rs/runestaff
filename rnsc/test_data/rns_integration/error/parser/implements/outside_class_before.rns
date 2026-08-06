@@ -1,0 +1,7 @@
+; Tests that .implements before .class is rejected.
+; Expected error: E-008 (unexpected token before class definition)
+
+.implements outside/Before
+.class public ImplementsBeforeClass
+.super java/lang/Object
+.class_end

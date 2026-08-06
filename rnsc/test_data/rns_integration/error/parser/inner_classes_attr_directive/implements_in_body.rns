@@ -1,0 +1,11 @@
+; Tests that .implements is rejected inside .inner_classes_attr.
+; Expected error: E-037 (unexpected token in inner_classes_attr body)
+
+.class public ImplementsInAttribute
+.super java/lang/Object
+
+.inner_classes_attr
+    .implements invalid/InAttribute
+.inner_classes_attr_end
+
+.class_end

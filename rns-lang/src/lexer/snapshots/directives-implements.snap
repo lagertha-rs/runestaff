@@ -1,0 +1,28 @@
+---
+source: rns-lang/src/lexer/snapshot_tests.rs
+expression: formatted
+---
+----- SOURCE -----
+.class public LexerImplements
+.implements first/Interface
+.implements second/Interface
+.super java/lang/Object
+.class_end
+----- TOKENS -----
+KIND                            | SPAN      | LSP       | TEXT
+----                            | ----      | ---       | ----
+DotClass                        | 0..6      | 0:0..6    | .class
+AccessFlag(public)              | 7..13     | 0:7..13   | public
+Identifier("LexerImplements")   | 14..29    | 0:14..29  | LexerImplements
+Newline                         | 29..30    | 0:29..30  | \n
+DotImplements                   | 30..41    | 1:0..11   | .implements
+Identifier("first/Interface")   | 42..57    | 1:12..27  | first/Interface
+Newline                         | 57..58    | 1:27..28  | \n
+DotImplements                   | 58..69    | 2:0..11   | .implements
+Identifier("second/Interface")  | 70..86    | 2:12..28  | second/Interface
+Newline                         | 86..87    | 2:28..29  | \n
+DotSuper                        | 87..93    | 3:0..6    | .super
+Identifier("java/lang/Object")  | 94..110   | 3:7..23   | java/lang/Object
+Newline                         | 110..111  | 3:23..24  | \n
+DotClassEnd                     | 111..121  | 4:0..10   | .class_end
+Newline                         | 121..122  | 4:10..11  | \n

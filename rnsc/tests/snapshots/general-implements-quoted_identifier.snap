@@ -1,0 +1,41 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+.class public ImplementsStringName
+.super java/lang/Object
+
+.implements InterfaceName
+
+.class_end
+----- INPUT -----
+; Tests a quoted identifier used as a direct-interface name.
+; Expected: success; quotes are syntax and are not retained in the class name.
+
+.class public ImplementsStringName
+.super java/lang/Object
+.implements "InterfaceName"
+.class_end
+----- STDERR -----
+
+----- JAVAP -----
+Classfile <TEMP_DIR>/ImplementsStringName.class
+  Last modified <DATE>; size 93 bytes
+  SHA-256 checksum bf7b4b4d87f506bdfe19f3adbbc140806af8e78ec8c6b8f4359455b6a02b7484
+public class ImplementsStringName implements InterfaceName
+  minor version: 0
+  major version: 69
+  flags: (0x0001) ACC_PUBLIC
+  this_class: #3                          // ImplementsStringName
+  super_class: #1                         // java/lang/Object
+  interfaces: 1, fields: 0, methods: 0, attributes: 0
+Constant pool:
+  #1 = Class              #2              // java/lang/Object
+  #2 = Utf8               java/lang/Object
+  #3 = Class              #4              // ImplementsStringName
+  #4 = Utf8               ImplementsStringName
+  #5 = Class              #6              // InterfaceName
+  #6 = Utf8               InterfaceName
+{
+}

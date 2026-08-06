@@ -1,0 +1,7 @@
+; Tests that .implements after .class_end is rejected.
+; Expected error: .implements is outside a class definition.
+
+.class public ImplementsAfterClass
+.super java/lang/Object
+.class_end
+.implements outside/After

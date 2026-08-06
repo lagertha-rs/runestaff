@@ -1,0 +1,7 @@
+; Tests a type hint without its direct-interface name operand.
+; Expected error: E-014 (missing type-hint operand)
+
+.class public ImplementsTypeHintName
+.super java/lang/Object
+.implements @utf8
+.class_end

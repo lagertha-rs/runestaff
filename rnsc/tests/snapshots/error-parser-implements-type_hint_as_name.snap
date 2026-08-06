@@ -1,0 +1,35 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+not generated
+----- INPUT -----
+; Tests a type hint without its direct-interface name operand.
+; Expected error: E-014 (missing type-hint operand)
+
+.class public ImplementsTypeHintName
+.super java/lang/Object
+.implements @utf8
+.class_end
+----- STDERR -----
+[E-014] Error: '@utf8' type hint is missing its utf8 value
+   ╭─[ test_data/rns_integration/error/parser/implements/type_hint_as_name.rns:6:13 ]
+   │
+ 6 │ .implements @utf8
+   │             ──┬──│ 
+   │               ╰──── forces explicit utf8 constant pool type
+   │                  │ 
+   │                  ╰─ but utf8 value is missing
+   │ 
+   │ Help: Provide the value immediately after the hint:
+   │       @utf8 <utf8_value>
+   │       
+   │       For example:
+   │       @utf8 HelloWorld
+   │ 
+   │ Note: For more details see:
+   │       https://rune.lagertha-vm.com/errors/E-014
+───╯
+----- JAVAP -----
+not generated

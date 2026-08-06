@@ -1,0 +1,13 @@
+; Tests direct-interface declarations on a nested class.
+; Expected: success; the generated inner class lists both interfaces in order.
+
+.class public OuterWithInterfaces
+.super java/lang/Object
+
+.inner Child
+    .super java/lang/Object
+    .implements nested/First
+    .implements nested/Second
+.inner_end
+
+.class_end

@@ -1,0 +1,7 @@
+; Tests an explicit type hint override for a direct-interface declaration.
+; Expected: success; class-file inspection shows the intentionally non-Class entry.
+
+.class public ExplicitInterfaceType
+.super java/lang/Object
+.implements @utf8 NotAClassEntry
+.class_end

@@ -1,0 +1,29 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+not generated
+----- INPUT -----
+; Tests that .implements before .class is rejected.
+; Expected error: E-008 (unexpected token before class definition)
+
+.implements outside/Before
+.class public ImplementsBeforeClass
+.super java/lang/Object
+.class_end
+----- STDERR -----
+[E-008] Error: unexpected directive before class definition
+   ╭─[ test_data/rns_integration/error/parser/implements/outside_class_before.rns:4:1 ]
+   │
+ 4 │ .implements outside/Before
+   │ ─────┬─────  
+   │      ╰─────── valid contexts for .implements directive are: 'class body', 'inner body'.
+   │ 
+   │ Help: Ensure all code is declared inside a '.class' directive.
+   │ 
+   │ Note: For more details see:
+   │       https://rune.lagertha-vm.com/errors/E-008
+───╯
+----- JAVAP -----
+not generated

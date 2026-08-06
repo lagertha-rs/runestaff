@@ -1,0 +1,7 @@
+; Tests a label used as a direct-interface name.
+; Expected warning: reserved-like identifier; assembly succeeds.
+
+.class public ImplementsLabelName
+.super java/lang/Object
+.implements label:
+.class_end

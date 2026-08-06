@@ -1,0 +1,8 @@
+; Tests duplicate direct-interface declarations.
+; Expected warning: duplicate declaration; assembly succeeds and preserves both entries.
+
+.class public DuplicateInterface
+.super java/lang/Object
+.implements duplicate/One
+.implements duplicate/One
+.class_end

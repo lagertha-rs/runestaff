@@ -1,0 +1,7 @@
+; Tests trailing tokens after a direct-interface declaration.
+; Expected error: trailing tokens after .implements.
+
+.class public InterfaceTrailingTokens
+.super java/lang/Object
+.implements trailing/One unexpected_token
+.class_end

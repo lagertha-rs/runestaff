@@ -1,0 +1,7 @@
+; Tests a directive used as a direct-interface name.
+; Expected warning: reserved-like identifier; assembly succeeds.
+
+.class public ImplementsDirectiveName
+.super java/lang/Object
+.implements .super
+.class_end

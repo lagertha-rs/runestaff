@@ -1,0 +1,41 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+.class public ImplementsDirectiveName
+.super java/lang/Object
+
+.implements .super
+
+.class_end
+----- INPUT -----
+; Tests a directive used as a direct-interface name.
+; Expected warning: reserved-like identifier; assembly succeeds.
+
+.class public ImplementsDirectiveName
+.super java/lang/Object
+.implements .super
+.class_end
+----- STDERR -----
+[TODO] Warning: TODO: reserved-like identifier used as name
+----- JAVAP -----
+Classfile <TEMP_DIR>/ImplementsDirectiveName.class
+  Last modified <DATE>; size 89 bytes
+  SHA-256 checksum 87c957b713294e8ea90b6244413ba3b3de781937655a0d6b83b22b6167358fcc
+public class ImplementsDirectiveName implements .super
+  minor version: 0
+  major version: 69
+  flags: (0x0001) ACC_PUBLIC
+  this_class: #3                          // ImplementsDirectiveName
+  super_class: #1                         // java/lang/Object
+  interfaces: 1, fields: 0, methods: 0, attributes: 0
+Constant pool:
+  #1 = Class              #2              // java/lang/Object
+  #2 = Utf8               java/lang/Object
+  #3 = Class              #4              // ImplementsDirectiveName
+  #4 = Utf8               ImplementsDirectiveName
+  #5 = Class              #6              // ".super"
+  #6 = Utf8               .super
+{
+}
