@@ -1,10 +1,11 @@
 use crate::disassembler::DisasmResult;
-use crate::disassembler::constant_pool::fmt_cp_entry_rns;
+use crate::disassembler::constant_pool::{fmt_cp_entry_rns, fmt_cp_entry_with_expected_kind_rns};
 use crate::disassembler::flags::fmt_class_flags_rns;
 use crate::disassembler::indent_write::Indented;
 use crate::disassembler::method::fmt_method_rns;
 use crate::token::{DIRECTIVE_DOT_CLASS_END, DIRECTIVE_DOT_IMPLEMENTS, DIRECTIVE_DOT_SUPER};
 use lvm_class::ClassFile;
+use lvm_class::constant_pool::ConstantKind;
 use std::fmt::Write as _;
 
 fn fmt_signature(class: &ClassFile, ind: &mut Indented) -> DisasmResult<()> {
@@ -32,7 +33,7 @@ fn fmt_interfaces(class: &ClassFile, ind: &mut Indented) -> DisasmResult<()> {
 
     for interface in &class.interfaces {
         write!(ind, "{} ", DIRECTIVE_DOT_IMPLEMENTS)?;
-        fmt_cp_entry_rns(ind, &class.cp, *interface)?;
+        fmt_cp_entry_with_expected_kind_rns(ind, &class.cp, *interface, ConstantKind::Class)?;
         writeln!(ind)?;
     }
 

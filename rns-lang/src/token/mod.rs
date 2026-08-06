@@ -261,6 +261,7 @@ impl RnsToken {
                 | RnsToken::DotFlags(_)
                 | RnsToken::DotInnerName(_)
                 | RnsToken::DotMangledName(_)
+                | RnsToken::DotImplements(_)
         )
     }
 
@@ -283,7 +284,8 @@ impl RnsToken {
             | (RnsToken::DotOuterClass(_), RnsTokenKind::DotOuterClass)
             | (RnsToken::DotFlags(_), RnsTokenKind::DotFlags)
             | (RnsToken::DotInnerName(_), RnsTokenKind::DotInnerName)
-            | (RnsToken::DotMangledName(_), RnsTokenKind::DotMangledName) => true,
+            | (RnsToken::DotMangledName(_), RnsTokenKind::DotMangledName)
+            | (RnsToken::DotImplements(_), RnsTokenKind::DotImplements) => true,
             (RnsToken::AccessFlag(spanned), RnsTokenKind::AccessFlag(expected_flag)) => {
                 spanned.value == expected_flag
             }

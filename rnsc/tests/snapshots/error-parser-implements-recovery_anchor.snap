@@ -1,0 +1,47 @@
+---
+source: rnsc/tests/rns_test.rs
+expression: "&snapshot_content"
+---
+----- DISASSEMBLED -----
+not generated
+----- INPUT -----
+; Tests recovery stops at a following .implements directive.
+; Expected errors: unexpected class-body token, then missing .implements operand.
+
+.class public ImplementsRecoveryAnchor
+.super java/lang/Object
+
+unknown_token
+.implements
+
+.class_end
+----- STDERR -----
+[E-007] Error: unexpected identifier class body
+   ╭─[ test_data/rns_integration/error/parser/implements/recovery_anchor.rns:7:1 ]
+   │
+ 7 │ unknown_token
+   │ ──────┬──────  
+   │       ╰──────── unexpected token
+   │ 
+   │ Help: Check the syntax of the class body and ensure all tokens are valid.
+   │ 
+   │ Note: For more details see:
+   │       https://rune.lagertha-vm.com/errors/E-007
+───╯
+[E-020] Error: missing interface name after '.implements'
+   ╭─[ test_data/rns_integration/error/parser/implements/recovery_anchor.rns:8:1 ]
+   │
+ 8 │ .implements
+   │ ─────┬─────│ 
+   │      ╰─────── the '.implements' directive requires an interface name as operand
+   │            │ 
+   │            ╰─ but interface name is missing
+   │ 
+   │ Help: Provide an interface name after the '.implements' directive, e.g.:
+   │       .implements <interface_name>
+   │ 
+   │ Note: For more details see:
+   │       https://rune.lagertha-vm.com/errors/E-020
+───╯
+----- JAVAP -----
+not generated

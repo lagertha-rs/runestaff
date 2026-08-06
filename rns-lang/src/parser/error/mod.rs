@@ -207,7 +207,14 @@ impl IntoDiagnostic for ParserError {
             }
             ParserError::MissingImplicitTypeHintOperand {
                 err_ctx, operand, ..
-            } => format!("missing {} after '{}'", operand, err_ctx.directive_name()).into(),
+            } => {
+                let operand = if matches!(err_ctx, OperandErrPosContext::ImplementsName) {
+                    "interface name".to_string()
+                } else {
+                    operand.to_string()
+                };
+                format!("missing {} after '{}'", operand, err_ctx.directive_name()).into()
+            }
             ParserError::MultipleCodeBlocks { method_name, .. } => {
                 let method = if let Some(name_hint) = method_name {
                     format!("method '{}'", name_hint.value())
@@ -535,12 +542,23 @@ impl IntoDiagnostic for ParserError {
                 after_span,
                 ..
             } => {
+                let article = if matches!(err_ctx, OperandErrPosContext::ImplementsName) {
+                    "an"
+                } else {
+                    "a"
+                };
+                let operand = if matches!(err_ctx, OperandErrPosContext::ImplementsName) {
+                    "interface name".to_string()
+                } else {
+                    operand.to_string()
+                };
                 vec![
                     DiagnosticLabel::context(
                         after_span.as_range(),
                         format!(
-                            "the '{}' directive requires a {} as operand",
+                            "the '{}' directive requires {} {} as operand",
                             err_ctx.directive_name(),
+                            article,
                             err_ctx,
                         ),
                     ),
@@ -849,12 +867,16 @@ impl IntoDiagnostic for ParserError {
                 implicit_kind,
                 ..
             } => {
-                let syntax = implicit_kind
-                    .operand_names()
-                    .iter()
-                    .map(|op| op.placeholder())
-                    .collect::<Vec<_>>()
-                    .join(" ");
+                let syntax = if matches!(err_ctx, OperandErrPosContext::ImplementsName) {
+                    "<interface_name>".to_string()
+                } else {
+                    implicit_kind
+                        .operand_names()
+                        .iter()
+                        .map(|op| op.placeholder())
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                };
                 let (location, example) = match err_ctx {
                     OperandErrPosContext::MethodDescriptor => {
                         ("after the method name".to_string(), ".method main ()V".to_string())

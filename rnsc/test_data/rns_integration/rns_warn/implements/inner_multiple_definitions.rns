@@ -1,0 +1,13 @@
+; Tests duplicate direct-interface declarations on a nested class.
+; Expected warning: duplicate declaration; both nested entries are preserved.
+
+.class public InnerDuplicateInterface
+.super java/lang/Object
+
+.inner Child
+    .super java/lang/Object
+    .implements duplicate/Nested
+    .implements duplicate/Nested
+.inner_end
+
+.class_end

@@ -6,7 +6,7 @@ expression: "&snapshot_content"
 .class public ImplementsStringName
 .super java/lang/Object
 
-.implements InterfaceName
+.implements Interface Name
 
 .class_end
 ----- INPUT -----
@@ -15,15 +15,15 @@ expression: "&snapshot_content"
 
 .class public ImplementsStringName
 .super java/lang/Object
-.implements "InterfaceName"
+.implements "Interface Name"
 .class_end
 ----- STDERR -----
 
 ----- JAVAP -----
 Classfile <TEMP_DIR>/ImplementsStringName.class
-  Last modified <DATE>; size 93 bytes
-  SHA-256 checksum bf7b4b4d87f506bdfe19f3adbbc140806af8e78ec8c6b8f4359455b6a02b7484
-public class ImplementsStringName implements InterfaceName
+  Last modified <DATE>; size 94 bytes
+  SHA-256 checksum cdd292d2dcfb651817bb824a21ce4a2031c3e0df6f3719fc2c9f6026fc1c307b
+public class ImplementsStringName implements Interface Name
   minor version: 0
   major version: 69
   flags: (0x0001) ACC_PUBLIC
@@ -35,7 +35,7 @@ Constant pool:
   #2 = Utf8               java/lang/Object
   #3 = Class              #4              // ImplementsStringName
   #4 = Utf8               ImplementsStringName
-  #5 = Class              #6              // InterfaceName
-  #6 = Utf8               InterfaceName
+  #5 = Class              #6              // "Interface Name"
+  #6 = Utf8               Interface Name
 {
 }

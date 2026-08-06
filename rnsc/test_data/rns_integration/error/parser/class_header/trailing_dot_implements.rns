@@ -1,0 +1,6 @@
+; Tests trailing .implements is recognized as a misplaced directive.
+; Expected error: E-010 with help to put .implements on a new line.
+
+.class TrailingImplements .implements misplaced/Interface
+.super java/lang/Object
+.class_end

@@ -6,7 +6,7 @@ expression: "&snapshot_content"
 .class public ExplicitInterfaceType
 .super java/lang/Object
 
-.implements NotAClassEntry
+.implements @utf8 NotAClassEntry
 
 .class_end
 ----- INPUT -----

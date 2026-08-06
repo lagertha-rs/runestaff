@@ -521,6 +521,14 @@ impl RnsParser {
     }
 
     fn parse_instruction(&mut self) -> Result<RnsInstruction, Box<Diagnostic>> {
+        if self.peek_token().is_some_and(RnsToken::is_directive) {
+            let token = self.next_token();
+            return Err(ParserError::UnknownInstruction(Spanned::new(
+                token.token_name().to_string(),
+                token.span(),
+            ))
+            .into());
+        }
         let raw_instruction = self.parse_identifier(OperandErrPosContext::InstructionName)?;
         let instruction_spec = *INSTRUCTION_SPECS
             .get(raw_instruction.value.as_str())
